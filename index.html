@@ -29,6 +29,14 @@ html,body{margin:0!important;padding:0!important;background:#fff!important;color
 .mw-hint{font-size:11px;color:#627d98;margin-left:auto}
 @media(max-width:600px){.mw-hint{margin-left:0;width:100%}}
 @media print{.math-weekbar{display:none!important}}
+
+.eng-weekbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 12px;padding:9px 12px;background:#f2faf5;border:1px solid #b9dec8;border-radius:12px}
+.eng-label{font-size:12px;font-weight:800;color:#1f5d3a;margin-right:4px;white-space:nowrap}
+.ew-btn{border:1px solid #b9dec8;background:#fff;color:#2e6b48;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}
+.ew-btn:hover{border-color:#1f5d3a;color:#143d26}
+.ew-btn.active{background:#1f5d3a;color:#fff;border-color:#1f5d3a}
+.ew-hint{font-size:11.5px;color:#4a7c5f;margin-left:auto}
+@media print{.eng-weekbar{display:none!important}}
 </style>
 <style>
 .family-panel{border:1px solid #dce5f1;border-radius:16px;background:white;padding:16px 20px;margin:0 0 15px}
@@ -113,6 +121,19 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
   <button type="button" class="mw-btn" data-mw="5">6주차</button>
   <span class="mw-hint" id="mwHint">월·수·일 90분 자리가 해당 주차 할 일로 바뀌어요</span>
 </div>
+<div class="eng-weekbar" id="engWeekBar" aria-label="영문법 3800제 쓰기 9주 주차 선택">
+  <span class="eng-label">📗 영문법 9주 진도</span>
+  <button type="button" class="ew-btn" data-ew="0">1주차</button>
+  <button type="button" class="ew-btn" data-ew="1">2주차</button>
+  <button type="button" class="ew-btn" data-ew="2">3주차</button>
+  <button type="button" class="ew-btn" data-ew="3">4주차</button>
+  <button type="button" class="ew-btn" data-ew="4">5주차</button>
+  <button type="button" class="ew-btn" data-ew="5">6주차</button>
+  <button type="button" class="ew-btn" data-ew="6">7주차</button>
+  <button type="button" class="ew-btn" data-ew="7">8주차</button>
+  <button type="button" class="ew-btn" data-ew="8">9주차</button>
+  <span class="ew-hint" id="ewHint">화·금 60분 영어문법 자리가 단원별로 바뀌어요</span>
+</div>
 <nav class="overview" id="dayTabs" aria-label="요일 선택"></nav>
 <div class="workspace">
   <section class="workcard" id="dayView" aria-live="polite"></section>
@@ -144,6 +165,32 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
   ];
   let mathWeek=0;
   try{const v=Number(localStorage.getItem(MATH_WEEK_KEY));if(v>=0&&v<MATH_WEEKS.length)mathWeek=v;}catch{}
+  const ENG_WEEK_KEY='my-study-plan-eng-week';
+  const ENG_WEEKS=[
+    {label:'1주차',tue:'3800제 CH00 문장의 기초① (p.6~13)',fri:'3800제 CH00 문장의 기초② (p.14~22)',desc:'12/28~1/3 · CH 00'},
+    {label:'2주차',tue:'3800제 CH01 문장의 형식 (p.24~34)',fri:'3800제 CH02 시제 (p.36~46)',desc:'1/4~1/10 · CH 01~02'},
+    {label:'3주차',tue:'3800제 CH03 조동사 (p.48~58)',fri:'3800제 CH04 수동태 (p.60~68)',desc:'1/11~1/17 · CH 03~04'},
+    {label:'4주차',tue:'3800제 CH05 명사와 관사 (p.70~76)',fri:'3800제 CH06 대명사 (p.78~88)',desc:'1/18~1/24 · CH 05~06'},
+    {label:'5주차',tue:'3800제 CH07 to부정사 (p.90~100)',fri:'3800제 CH08 동명사 (p.102~112)',desc:'1/25~1/31 · CH 07~08'},
+    {label:'6주차',tue:'3800제 CH09 분사 (p.114~122)',fri:'3800제 CH10 형용사 (p.124~134)',desc:'2/1~2/7 · CH 09~10'},
+    {label:'7주차',tue:'3800제 CH11 부사 (p.136~146)',fri:'3800제 CH12 비교구문 (p.148~158)',desc:'2/8~2/14 · CH 11~12'},
+    {label:'8주차',tue:'3800제 CH13 접속사 (p.160~170)',fri:'3800제 CH14 전치사 (p.172~184)',desc:'2/15~2/21 · CH 13~14'},
+    {label:'9주차',tue:'3800제 ★ 서술형 오답 ① (CH00~07)',fri:'3800제 ★ 서술형 오답 ② (CH08~14)',desc:'2/22~2/28 · 최종 졸업'}
+  ];
+  let engWeek=0;
+  try{const ev=Number(localStorage.getItem(ENG_WEEK_KEY));if(ev>=0&&ev<ENG_WEEKS.length)engWeek=ev;}catch{}
+  function engSlotTitle(day){
+    const w=ENG_WEEKS[engWeek]||ENG_WEEKS[0];
+    if(day===1)return w.tue;
+    if(day===4)return w.fri;
+    return '영어문법';
+  }
+  function renderEngWeekBar(){
+    const bar=document.getElementById('engWeekBar');if(!bar)return;
+    bar.querySelectorAll('[data-ew]').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.ew)===engWeek));
+    const hint=document.getElementById('ewHint');
+    if(hint)hint.textContent=ENG_WEEKS[engWeek].label+' · '+ENG_WEEKS[engWeek].desc+' (화·금 60분 연동)';
+  }
   function mathSlotTitle(day){
     const w=MATH_WEEKS[mathWeek]||MATH_WEEKS[0];
     if(day===0)return w.mon;
@@ -332,7 +379,7 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
   function tasksOn(day){
     const date=dateOf(day);
     const regular=DAYS[day].items.flatMap((t,i)=>movingFrom(day,i)?[]:[{
-      id:'r:'+date+':'+i,kind:'regular',index:i,title:(t[0]==='수매싱 1-1'?mathSlotTitle(day):t[0]),goal:t[1],
+      id:'r:'+date+':'+i,kind:'regular',index:i,title:(t[0]==='수매싱 1-1'?mathSlotTitle(day):(t[0]==='영어문법'?engSlotTitle(day):t[0])),goal:t[1],
       done:!!rec(day,i).done,actual:rec(day,i).actual??'',source_date:date
     }]);
     const carried=movingTo(day).map(m=>({id:'m:'+m.source_date+':'+m.source_index,kind:'moved',
@@ -541,9 +588,11 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
   function renderPrint(){const s=weekStat();const header=(page)=>`<header class="print-head"><div><div class="print-eyebrow">토요일 MSC만 · 6일 균등(편차 15분) · 수학 6주 연동 · WEEKLY CHECKLIST</div><h1>나의 일주일 공부 플래너</h1><div class="print-date">${dateRange()}</div></div><div class="print-meta">${page} / 2 · 완료 ${s.completed}/${s.total}개</div></header>`;
     $('printView').innerHTML=`<div class="print-page">${header(1)}<div class="print-grid">${[0,1,2,3].map(printCard).join('')}</div><div class="print-footer">체크하고, 실제 걸린 시간도 적어 보자! ✏️</div></div><div class="print-page">${header(2)}<div class="print-grid">${[4,5,6].map(printCard).join('')}</div><section class="print-total"><h3>📌 이번 주 학습 기록</h3><p>계획: ${s.total}개 · 목표 시간 합계: ${hm(s.goal)} · 완료: ${s.completed}개 · 실제 기록: ${hm(s.actual)} (${s.logged}/${s.total}건 입력)</p></section><section class="print-reflect"><strong>🌟 이번 주 내가 잘한 점</strong><div class="print-lines"></div><div class="print-lines"></div></section><div class="print-footer">나는 오늘도 한 걸음 성장했어!</div></div>`;
   }
-  function render(){ renderMathWeekBar(); $('weekRange').textContent=dateRange();renderTabs();renderDay();renderStats();$('noteInput').value=records[`note-${active}`]||'';renderPrint()}
+  function render(){ renderMathWeekBar();renderEngWeekBar(); $('weekRange').textContent=dateRange();renderTabs();renderDay();renderStats();$('noteInput').value=records[`note-${active}`]||'';renderPrint()}
   function shiftWeek(weeks){if(pending.size)void flush();selectedWeek.setDate(selectedWeek.getDate()+weeks*7);active=(weeks===0?(today.getDay()+6)%7:0);changeWeek()}
-    const _mwBar=document.getElementById('mathWeekBar');
+    const _ewBar=document.getElementById('engWeekBar');
+  if(_ewBar)_ewBar.addEventListener('click',e=>{const b=e.target.closest('[data-ew]');if(!b)return;engWeek=Number(b.dataset.ew);try{localStorage.setItem(ENG_WEEK_KEY,String(engWeek));}catch{}renderEngWeekBar();render();});
+  const _mwBar=document.getElementById('mathWeekBar');
   if(_mwBar)_mwBar.addEventListener('click',e=>{const b=e.target.closest('[data-mw]');if(!b)return;mathWeek=Number(b.dataset.mw);try{localStorage.setItem(MATH_WEEK_KEY,String(mathWeek));}catch{}render();});
   $('dayTabs').addEventListener('click',e=>{const el=e.target.closest('[data-day]');if(el){active=Number(el.dataset.day);render()}});
   $('dayView').addEventListener('change',e=>{if(!familyUser||cloudLoading)return;if(e.target.matches('[data-task]')){const i=Number(e.target.dataset.task),k=keyOf(active,i);records[k]={...rec(active,i),done:e.target.checked};save();render()}else if(e.target.matches('[data-actual]')){const i=Number(e.target.dataset.actual);records[keyOf(active,i)]={...rec(active,i),actual:e.target.value};save();render()}});
