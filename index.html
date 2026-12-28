@@ -21,6 +21,14 @@
 html,body{margin:0!important;padding:0!important;background:#fff!important;color:#1f3044!important;font-size:10pt!important}
 .site{display:none!important}.print-only{display:block!important}.print-page{page-break-after:always;break-after:page;padding:0}.print-page:last-child{page-break-after:auto;break-after:auto}.print-head{border-bottom:2px solid #243c60;padding-bottom:10px;margin-bottom:13px;display:block;position:relative}.print-eyebrow{color:#456da3;font-size:8.5pt;font-weight:800;letter-spacing:1px}.print-head h1{font-size:18pt;line-height:1.25;letter-spacing:-.5pt;margin:4px 0 2px;font-weight:850;white-space:nowrap}.print-date{font-size:10pt;color:#637286;font-weight:700}.print-meta{color:#718092;font-size:9pt;position:absolute;right:0;bottom:9px;white-space:nowrap}.print-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:start}.print-card{border:1px solid #ccd5e2;border-radius:9px;overflow:hidden;break-inside:avoid;page-break-inside:avoid}.print-cardheader{background:#f3f6fa;display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-bottom:1px solid #dce4ed}.print-cardheader strong{font-size:12pt;font-weight:850}.print-cardheader span{font-size:9pt;color:#637286}.print-table{width:100%;table-layout:fixed;border-collapse:collapse}.print-table th{font-size:8pt;color:#6b7b8c;font-weight:700;background:#fbfcfd;padding:6px 4px;border-bottom:1px solid #e5eaf0;text-align:center}.print-table th:nth-child(2){text-align:left}.print-table td{font-size:9pt;padding:6.5px 4px;border-bottom:1px solid #edf0f3;vertical-align:middle}.print-table tr:last-child td{border-bottom:0}.print-table td:first-child{width:22px;text-align:center}.print-table td:nth-child(2){line-height:1.3;word-break:keep-all;font-weight:600}.print-table td:nth-child(3){text-align:center;color:#53657a;white-space:nowrap}.print-table td:nth-child(4){text-align:center;color:#344a60;white-space:nowrap}.print-check{width:13px;height:13px;display:inline-grid;place-items:center;border:1.3px solid #8293a6;border-radius:2px;font-size:9pt;font-weight:800;color:#008579;line-height:1}.print-check.checked{border-color:#008579}.print-note{padding:8px 10px;border-top:1px dashed #d7e1ed;min-height:32px;color:#617488;font-size:8.5pt}.print-rest{text-align:center;padding:22px 10px;color:#587568;font-size:11pt}.print-total{margin-top:14px;padding:11px 12px;border:1px solid #cbd7e5;background:#f8fafc;border-radius:9px}.print-total h3{margin:0 0 6px;font-size:11pt}.print-total p{margin:0;color:#52667d;font-size:9.5pt}.print-reflect{margin-top:11px;border:1px solid #ccd5e2;border-radius:8px;padding:11px 12px}.print-reflect strong{font-size:10pt}.print-lines{border-bottom:1px dashed #aebdce;height:20px}.print-footer{margin-top:10px;text-align:right;font-size:8pt;color:#8593a4}.print-page:last-child .print-footer{display:none}
 }
+.math-weekbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#f7f9fc;border:1px solid #d5e1ef;border-radius:12px;padding:8px 12px;margin:0 0 12px}
+.math-weekbar .mw-label{font-size:12px;font-weight:700;color:#2b4c7e;margin-right:4px;white-space:nowrap}
+.mw-btn{border:1px solid #cbd5e1;background:#fff;color:#486581;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}
+.mw-btn:hover{border-color:#2b4c7e;color:#182b49}
+.mw-btn.active{background:#2b4c7e;color:#fff;border-color:#2b4c7e}
+.mw-hint{font-size:11px;color:#627d98;margin-left:auto}
+@media(max-width:600px){.mw-hint{margin-left:0;width:100%}}
+@media print{.math-weekbar{display:none!important}}
 </style>
 <style>
 .family-panel{border:1px solid #dce5f1;border-radius:16px;background:white;padding:16px 20px;margin:0 0 15px}
@@ -95,6 +103,16 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
 <div class="family-fields" id="authConnected" hidden><strong id="accountName" style="font-size:12px"></strong><button id="syncNow" class="family-btn">기록 새로고침</button><button id="migrateOld" class="family-btn" hidden>이 기기의 이전 기록 가져오기</button><button id="signOut" class="family-btn">로그아웃</button></div>
 <div id="authNotice" class="family-note">로그인한 뒤 체크와 시간을 입력해 주세요.</div>
 </section><div class="weekbar"><div class="weeklabel"><strong id="weekRange">이번 주</strong><div class="week-control"><button class="icon-btn" id="prevWeek" aria-label="이전 주">‹</button><button class="tiny-btn" id="currentWeek">이번 주</button><button class="icon-btn" id="nextWeek" aria-label="다음 주">›</button></div></div><span class="week-hint">월요일부터 일요일까지, 한 주씩 자동 저장</span></div>
+<div class="math-weekbar" id="mathWeekBar" aria-label="중1-1 수학 6주 주차 선택">
+  <span class="mw-label">📘 수학 6주 진도</span>
+  <button type="button" class="mw-btn" data-mw="0">1주차</button>
+  <button type="button" class="mw-btn" data-mw="1">2주차</button>
+  <button type="button" class="mw-btn" data-mw="2">3주차</button>
+  <button type="button" class="mw-btn" data-mw="3">4주차</button>
+  <button type="button" class="mw-btn" data-mw="4">5주차</button>
+  <button type="button" class="mw-btn" data-mw="5">6주차</button>
+  <span class="mw-hint" id="mwHint">월·수·일 90분 자리가 해당 주차 할 일로 바뀌어요</span>
+</div>
 <nav class="overview" id="dayTabs" aria-label="요일 선택"></nav>
 <div class="workspace">
   <section class="workcard" id="dayView" aria-live="polite"></section>
@@ -115,13 +133,37 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
     {name:'토요일',short:'토',items:[['MSC',120]]},
     {name:'일요일',short:'일',items:[['CMS 클리닉',180],['수매싱 1-1',90],['국어내신',60],['영어리딩',60]]}
   ];
+  const MATH_WEEK_KEY='my-study-plan-math-week';
+  const MATH_WEEKS=[
+    {label:'1주차',mon:'수매싱 1-1 오답 전체 (졸업/★)',wed:'쎈B 1-1 오답 (Ⅰ~Ⅱ단원)',sun:'쎈B 1-1 오답 (Ⅲ~Ⅳ단원)',desc:'기존 오답 정리 · 수매싱/쎈B'},
+    {label:'2주차',mon:'CHALLENGE 1-1 오답 전반',wed:'CHALLENGE 1-1 오답 후반',sun:'1~2주차 ★ 재확인 · 한 줄 메모',desc:'기존 오답 마무리 · CHALLENGE/★'},
+    {label:'3주차',mon:'[앞15분 직전★] 일품 01 소인수분해',wed:'[앞15분 월★] 일품 02 정수와 유리수',sun:'[앞15분 수★] 일품 03 유리수의 계산',desc:'일품 Ⅰ · 앞15분 ★ / 뒤75분 진도'},
+    {label:'4주차',mon:'[앞15분 일★] 일품 04 문자의 사용과 식',wed:'[앞15분 월★] 일품 05 일차방정식',sun:'[앞15분 수★] 일품 05 마무리',desc:'일품 Ⅱ · 앞15분 ★ / 뒤75분 진도'},
+    {label:'5주차',mon:'[앞15분 일★] 일품 06 좌표평면과 그래프',wed:'[앞15분 월★] 일품 07 정비례와 반비례',sun:'[앞15분 수★] 일품 07 마무리 · 실전 점검',desc:'일품 Ⅲ · 앞15분 ★ / 뒤75분 진도'},
+    {label:'6주차',mon:'일품 전체 ★ 다시 풀기',wed:'기존 4권 ★ 최종 확인',sun:'중1-1 최종 마무리 체크!',desc:'최종 졸업 · 전범위 ★'}
+  ];
+  let mathWeek=0;
+  try{const v=Number(localStorage.getItem(MATH_WEEK_KEY));if(v>=0&&v<MATH_WEEKS.length)mathWeek=v;}catch{}
+  function mathSlotTitle(day){
+    const w=MATH_WEEKS[mathWeek]||MATH_WEEKS[0];
+    if(day===0)return w.mon;
+    if(day===2)return w.wed;
+    if(day===6)return w.sun;
+    return '수매싱 1-1';
+  }
+  function renderMathWeekBar(){
+    const bar=document.getElementById('mathWeekBar');if(!bar)return;
+    bar.querySelectorAll('[data-mw]').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.mw)===mathWeek));
+    const hint=document.getElementById('mwHint');
+    if(hint)hint.textContent=MATH_WEEKS[mathWeek].label+' · '+MATH_WEEKS[mathWeek].desc+' (월·수·일 90분 연동)';
+  }
   const $=(id)=>document.getElementById(id);
   const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const localISO=(d)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   const monday=(date)=>{const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
   const today=new Date();const todayKey=localISO(today);let selectedWeek=monday(today);let active=(today.getDay()+6)%7;let records={};
-  const storageKey=()=>`my-study-plan-v7-equal6:${localISO(selectedWeek)}`;
-  const orderStorageKey=()=>`my-study-plan-v7-equal6-orders:${localISO(selectedWeek)}`;
+  const storageKey=()=>`my-study-plan-v8-math6w:${localISO(selectedWeek)}`;
+  const orderStorageKey=()=>`my-study-plan-v8-math6w-orders:${localISO(selectedWeek)}`;
   function loadLocalOrders(){try{const raw=localStorage.getItem(orderStorageKey());if(!raw)return;const obj=JSON.parse(raw);if(obj&&typeof obj==='object'){dayOrders=new Map(Object.entries(obj))}}catch{}}
   function saveLocalOrders(){try{const obj={};dayOrders.forEach((v,k)=>{obj[k]=v});localStorage.setItem(orderStorageKey(),JSON.stringify(obj))}catch{}}
   function load(){try{const s=localStorage.getItem(storageKey());const v=s?JSON.parse(s):{};records=v&&typeof v==='object'?v:{}}catch(e){records={}}}
@@ -133,7 +175,7 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
   const syncState=(v,bad=false)=>{$('syncState').textContent=v;$('syncState').classList.toggle('bad',bad)};
   const notice=v=>{$('authNotice').textContent=v};
   function showAuth(){document.body.classList.toggle('signed-in',!!familyUser);$('authForm').hidden=!!familyUser;$('authConnected').hidden=!familyUser;$('accountName').textContent=familyUser?.email||''}
-  function localWeek(week){try{return JSON.parse(localStorage.getItem('my-study-plan-v7-equal6:'+week)||'{}')}catch{return {}}}
+  function localWeek(week){try{return JSON.parse(localStorage.getItem('my-study-plan-v8-math6w:'+week)||'{}')}catch{return {}}}
   async function flush(){
     if(isSaving||!familyUser||!db||!pending.size)return;
     isSaving=true;clearTimeout(saveTimer);
@@ -290,7 +332,7 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
   function tasksOn(day){
     const date=dateOf(day);
     const regular=DAYS[day].items.flatMap((t,i)=>movingFrom(day,i)?[]:[{
-      id:'r:'+date+':'+i,kind:'regular',index:i,title:t[0],goal:t[1],
+      id:'r:'+date+':'+i,kind:'regular',index:i,title:(t[0]==='수매싱 1-1'?mathSlotTitle(day):t[0]),goal:t[1],
       done:!!rec(day,i).done,actual:rec(day,i).actual??'',source_date:date
     }]);
     const carried=movingTo(day).map(m=>({id:'m:'+m.source_date+':'+m.source_index,kind:'moved',
@@ -496,11 +538,13 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
       (s.total?'<table class="print-table"><colgroup><col style="width:6%"><col style="width:51%"><col style="width:21%"><col style="width:22%"></colgroup><thead><tr><th>✓</th><th>할 일</th><th>목표</th><th>실제(분)</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="print-rest">☁️ 편안히 쉬는 날!</div>')+
       '<div class="print-note">한마디: '+(safe(note)||'_________________________________________________')+'</div></div>';
   }
-  function renderPrint(){const s=weekStat();const header=(page)=>`<header class="print-head"><div><div class="print-eyebrow">토요일 MSC만 · 6일 균등(편차 15분) · WEEKLY CHECKLIST</div><h1>나의 일주일 공부 플래너</h1><div class="print-date">${dateRange()}</div></div><div class="print-meta">${page} / 2 · 완료 ${s.completed}/${s.total}개</div></header>`;
+  function renderPrint(){const s=weekStat();const header=(page)=>`<header class="print-head"><div><div class="print-eyebrow">토요일 MSC만 · 6일 균등(편차 15분) · 수학 6주 연동 · WEEKLY CHECKLIST</div><h1>나의 일주일 공부 플래너</h1><div class="print-date">${dateRange()}</div></div><div class="print-meta">${page} / 2 · 완료 ${s.completed}/${s.total}개</div></header>`;
     $('printView').innerHTML=`<div class="print-page">${header(1)}<div class="print-grid">${[0,1,2,3].map(printCard).join('')}</div><div class="print-footer">체크하고, 실제 걸린 시간도 적어 보자! ✏️</div></div><div class="print-page">${header(2)}<div class="print-grid">${[4,5,6].map(printCard).join('')}</div><section class="print-total"><h3>📌 이번 주 학습 기록</h3><p>계획: ${s.total}개 · 목표 시간 합계: ${hm(s.goal)} · 완료: ${s.completed}개 · 실제 기록: ${hm(s.actual)} (${s.logged}/${s.total}건 입력)</p></section><section class="print-reflect"><strong>🌟 이번 주 내가 잘한 점</strong><div class="print-lines"></div><div class="print-lines"></div></section><div class="print-footer">나는 오늘도 한 걸음 성장했어!</div></div>`;
   }
-  function render(){ $('weekRange').textContent=dateRange();renderTabs();renderDay();renderStats();$('noteInput').value=records[`note-${active}`]||'';renderPrint()}
+  function render(){ renderMathWeekBar(); $('weekRange').textContent=dateRange();renderTabs();renderDay();renderStats();$('noteInput').value=records[`note-${active}`]||'';renderPrint()}
   function shiftWeek(weeks){if(pending.size)void flush();selectedWeek.setDate(selectedWeek.getDate()+weeks*7);active=(weeks===0?(today.getDay()+6)%7:0);changeWeek()}
+    const _mwBar=document.getElementById('mathWeekBar');
+  if(_mwBar)_mwBar.addEventListener('click',e=>{const b=e.target.closest('[data-mw]');if(!b)return;mathWeek=Number(b.dataset.mw);try{localStorage.setItem(MATH_WEEK_KEY,String(mathWeek));}catch{}render();});
   $('dayTabs').addEventListener('click',e=>{const el=e.target.closest('[data-day]');if(el){active=Number(el.dataset.day);render()}});
   $('dayView').addEventListener('change',e=>{if(!familyUser||cloudLoading)return;if(e.target.matches('[data-task]')){const i=Number(e.target.dataset.task),k=keyOf(active,i);records[k]={...rec(active,i),done:e.target.checked};save();render()}else if(e.target.matches('[data-actual]')){const i=Number(e.target.dataset.actual);records[keyOf(active,i)]={...rec(active,i),actual:e.target.value};save();render()}});
   $('dayView').addEventListener('input',e=>{if(!familyUser||cloudLoading)return;if(e.target.matches('[data-actual]')){const i=Number(e.target.dataset.actual);let v=e.target.value;if(v!==''&&(+v<0||+v>999))v=String(Math.min(999,Math.max(0,+v)));records[keyOf(active,i)]={...rec(active,i),actual:v};save();const cell=$('dayView').querySelector(`[data-diff="${i}"]`);if(cell)cell.innerHTML=comparison(rec(active,i),DAYS[active].items[i][1]);renderStats();renderPrint()}});
