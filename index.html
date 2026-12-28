@@ -86,7 +86,7 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
 <body>
 <main class="site">
 <header class="hero">
-  <div><div class="eyebrow">MY STUDY WEEK · 토요일 휴식(MSC만) · 주 40시간 20분</div><h1>나의 일주일 공부 플래너 <span aria-hidden="true">✏️</span></h1><p>토요일은 MSC만 남기고, 월·금(5시간 45분), 수(6시간), 목(6시간 25분), 화(6시간 55분), 일(7시간 30분)로 배분했어요.<br>할 일을 완료하면 체크하고 실제 시간을 기록해 보자.</p></div>
+  <div><div class="eyebrow">MY STUDY WEEK · 토요일 MSC만 · 6일 균등 배분(편차 15분)</div><h1>나의 일주일 공부 플래너 <span aria-hidden="true">✏️</span></h1><p>토요일은 MSC만 남기고, 나머지 6일을 모두 6시간 15분~6시간 30분(최대 편차 15분, 주 총 40시간 20분)으로 균등 배분했어요.<br>할 일을 완료하면 체크하고 실제 시간을 기록해 보자.</p></div>
   <div class="hero-actions"><button class="btn" id="pdfButton" title="인쇄 화면에서 PDF로 저장을 선택하세요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M4 16v4h16v-4"/></svg>PDF로 저장</button><button class="btn primary" id="printButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4V9h16v9h-2"/><path d="M6 15h12v6H6z"/><path d="M17 12h1"/></svg>인쇄하기</button></div>
 </header>
 <section class="family-panel">
@@ -107,21 +107,21 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
 <script>
 (function(){'use strict';
   const DAYS=[
-    {name:'월요일',short:'월',items:[['CMS 숙제',90],['국어문법',60],['과학',60],['사회',60],['토크스테이션',25],['보카',35],['영단어 외우기',15]]},
-    {name:'화요일',short:'화',items:[['토크스테이션',25],['수매싱 1-1',90],['비문학',60],['CMS',240]]},
-    {name:'수요일',short:'수',items:[['국어내신',60],['국어문법',60],['CMS 숙제',120],['영어문법',60],['영어리딩',60]]},
-    {name:'목요일',short:'목',items:[['토크스테이션',25],['영어리딩',60],['국어문법',60],['CMS',240]]},
-    {name:'금요일',short:'금',items:[['수매싱 1-1',90],['과학',60],['사회',60],['MSC 숙제',60],['토크스테이션',25],['보카',35],['영단어 외우기',15]]},
+    {name:'월요일',short:'월',items:[['CMS 숙제',90],['수매싱 1-1',90],['국어문법',60],['과학',60],['토크스테이션',25],['보카',35],['영단어 외우기',15]]},
+    {name:'화요일',short:'화',items:[['토크스테이션',25],['비문학',60],['영어문법',60],['CMS',240]]},
+    {name:'수요일',short:'수',items:[['CMS 숙제',120],['수매싱 1-1',90],['국어내신',60],['국어문법',60],['사회',60]]},
+    {name:'목요일',short:'목',items:[['토크스테이션',25],['영어리딩',60],['과학',60],['CMS',240]]},
+    {name:'금요일',short:'금',items:[['국어문법',60],['비문학',60],['영어문법',60],['사회',60],['MSC 숙제',60],['토크스테이션',25],['보카',35],['영단어 외우기',15]]},
     {name:'토요일',short:'토',items:[['MSC',120]]},
-    {name:'일요일',short:'일',items:[['CMS 클리닉',180],['수매싱 1-1',90],['국어내신',60],['영어문법',60],['비문학',60]]}
+    {name:'일요일',short:'일',items:[['CMS 클리닉',180],['수매싱 1-1',90],['국어내신',60],['영어리딩',60]]}
   ];
   const $=(id)=>document.getElementById(id);
   const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const localISO=(d)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   const monday=(date)=>{const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
   const today=new Date();const todayKey=localISO(today);let selectedWeek=monday(today);let active=(today.getDay()+6)%7;let records={};
-  const storageKey=()=>`my-study-plan-v6-final:${localISO(selectedWeek)}`;
-  const orderStorageKey=()=>`my-study-plan-v6-final-orders:${localISO(selectedWeek)}`;
+  const storageKey=()=>`my-study-plan-v7-equal6:${localISO(selectedWeek)}`;
+  const orderStorageKey=()=>`my-study-plan-v7-equal6-orders:${localISO(selectedWeek)}`;
   function loadLocalOrders(){try{const raw=localStorage.getItem(orderStorageKey());if(!raw)return;const obj=JSON.parse(raw);if(obj&&typeof obj==='object'){dayOrders=new Map(Object.entries(obj))}}catch{}}
   function saveLocalOrders(){try{const obj={};dayOrders.forEach((v,k)=>{obj[k]=v});localStorage.setItem(orderStorageKey(),JSON.stringify(obj))}catch{}}
   function load(){try{const s=localStorage.getItem(storageKey());const v=s?JSON.parse(s):{};records=v&&typeof v==='object'?v:{}}catch(e){records={}}}
@@ -133,7 +133,7 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
   const syncState=(v,bad=false)=>{$('syncState').textContent=v;$('syncState').classList.toggle('bad',bad)};
   const notice=v=>{$('authNotice').textContent=v};
   function showAuth(){document.body.classList.toggle('signed-in',!!familyUser);$('authForm').hidden=!!familyUser;$('authConnected').hidden=!familyUser;$('accountName').textContent=familyUser?.email||''}
-  function localWeek(week){try{return JSON.parse(localStorage.getItem('my-study-plan-v6-final:'+week)||'{}')}catch{return {}}}
+  function localWeek(week){try{return JSON.parse(localStorage.getItem('my-study-plan-v7-equal6:'+week)||'{}')}catch{return {}}}
   async function flush(){
     if(isSaving||!familyUser||!db||!pending.size)return;
     isSaving=true;clearTimeout(saveTimer);
@@ -496,7 +496,7 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
       (s.total?'<table class="print-table"><colgroup><col style="width:6%"><col style="width:51%"><col style="width:21%"><col style="width:22%"></colgroup><thead><tr><th>✓</th><th>할 일</th><th>목표</th><th>실제(분)</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="print-rest">☁️ 편안히 쉬는 날!</div>')+
       '<div class="print-note">한마디: '+(safe(note)||'_________________________________________________')+'</div></div>';
   }
-  function renderPrint(){const s=weekStat();const header=(page)=>`<header class="print-head"><div><div class="print-eyebrow">토요일 휴식(MSC만) · 주 40시간 20분 · WEEKLY CHECKLIST</div><h1>나의 일주일 공부 플래너</h1><div class="print-date">${dateRange()}</div></div><div class="print-meta">${page} / 2 · 완료 ${s.completed}/${s.total}개</div></header>`;
+  function renderPrint(){const s=weekStat();const header=(page)=>`<header class="print-head"><div><div class="print-eyebrow">토요일 MSC만 · 6일 균등(편차 15분) · WEEKLY CHECKLIST</div><h1>나의 일주일 공부 플래너</h1><div class="print-date">${dateRange()}</div></div><div class="print-meta">${page} / 2 · 완료 ${s.completed}/${s.total}개</div></header>`;
     $('printView').innerHTML=`<div class="print-page">${header(1)}<div class="print-grid">${[0,1,2,3].map(printCard).join('')}</div><div class="print-footer">체크하고, 실제 걸린 시간도 적어 보자! ✏️</div></div><div class="print-page">${header(2)}<div class="print-grid">${[4,5,6].map(printCard).join('')}</div><section class="print-total"><h3>📌 이번 주 학습 기록</h3><p>계획: ${s.total}개 · 목표 시간 합계: ${hm(s.goal)} · 완료: ${s.completed}개 · 실제 기록: ${hm(s.actual)} (${s.logged}/${s.total}건 입력)</p></section><section class="print-reflect"><strong>🌟 이번 주 내가 잘한 점</strong><div class="print-lines"></div><div class="print-lines"></div></section><div class="print-footer">나는 오늘도 한 걸음 성장했어!</div></div>`;
   }
   function render(){ $('weekRange').textContent=dateRange();renderTabs();renderDay();renderStats();$('noteInput').value=records[`note-${active}`]||'';renderPrint()}
