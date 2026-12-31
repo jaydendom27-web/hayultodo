@@ -111,15 +111,14 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
 <div class="family-fields" id="authConnected" hidden><strong id="accountName" style="font-size:12px"></strong><button id="syncNow" class="family-btn">기록 새로고침</button><button id="migrateOld" class="family-btn" hidden>이 기기의 이전 기록 가져오기</button><button id="signOut" class="family-btn">로그아웃</button></div>
 <div id="authNotice" class="family-note">로그인한 뒤 체크와 시간을 입력해 주세요.</div>
 </section><div class="weekbar"><div class="weeklabel"><strong id="weekRange">이번 주</strong><div class="week-control"><button class="icon-btn" id="prevWeek" aria-label="이전 주">‹</button><button class="tiny-btn" id="currentWeek">이번 주</button><button class="icon-btn" id="nextWeek" aria-label="다음 주">›</button></div></div><span class="week-hint">월요일부터 일요일까지, 한 주씩 자동 저장</span></div>
-<div class="math-weekbar" id="mathWeekBar" aria-label="중1-1 수학 6주 주차 선택">
-  <span class="mw-label">📘 수학 6주 진도</span>
+<div class="math-weekbar" id="mathWeekBar" aria-label="일품 1-1 5주 주차 선택">
+  <span class="mw-label">📘 일품 1-1 진도</span>
   <button type="button" class="mw-btn" data-mw="0">1주차</button>
   <button type="button" class="mw-btn" data-mw="1">2주차</button>
   <button type="button" class="mw-btn" data-mw="2">3주차</button>
   <button type="button" class="mw-btn" data-mw="3">4주차</button>
   <button type="button" class="mw-btn" data-mw="4">5주차</button>
-  <button type="button" class="mw-btn" data-mw="5">6주차</button>
-  <span class="mw-hint" id="mwHint">월·수·일 90분 자리가 해당 주차 할 일로 바뀌어요</span>
+  <span class="mw-hint" id="mwHint">1/3(일)~2/3(수) 날짜 자동 연동 · 월·수·일 90분</span>
 </div>
 <div class="eng-weekbar" id="engWeekBar" aria-label="영문법 3800제 쓰기 9주 주차 선택">
   <span class="eng-label">📗 영문법 9주 진도</span>
@@ -146,23 +145,24 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
 <script>
 (function(){'use strict';
   const DAYS=[
-    {name:'월요일',short:'월',items:[['CMS 숙제',90],['수매싱 1-1',90],['국어문법',60],['과학',60],['토크스테이션',25],['보카',35],['영단어 외우기',15]]},
+    {name:'월요일',short:'월',items:[['CMS 숙제',90],['일품 1-1',90],['국어문법',60],['과학',60],['토크스테이션',25],['보카',35],['영단어 외우기',15]]},
     {name:'화요일',short:'화',items:[['토크스테이션',25],['비문학',60],['영어문법',60],['CMS',240]]},
-    {name:'수요일',short:'수',items:[['CMS 숙제',120],['수매싱 1-1',90],['국어내신',60],['국어문법',60],['사회',60]]},
+    {name:'수요일',short:'수',items:[['CMS 숙제',120],['일품 1-1',90],['국어내신',60],['국어문법',60],['사회',60]]},
     {name:'목요일',short:'목',items:[['토크스테이션',25],['영어리딩',60],['과학',60],['CMS',240]]},
     {name:'금요일',short:'금',items:[['국어문법',60],['비문학',60],['영어문법',60],['사회',60],['MSC 숙제',60],['토크스테이션',25],['보카',35],['영단어 외우기',15]]},
     {name:'토요일',short:'토',items:[['MSC',120]]},
-    {name:'일요일',short:'일',items:[['CMS 클리닉',180],['수매싱 1-1',90],['국어내신',60],['영어리딩',60]]}
+    {name:'일요일',short:'일',items:[['CMS 클리닉',180],['일품 1-1',90],['국어내신',60],['영어리딩',60]]}
   ];
   const MATH_WEEK_KEY='my-study-plan-math-week';
   const MATH_WEEKS=[
-    {label:'1주차',mon:'수매싱 1-1 오답 전체 (졸업/★)',wed:'쎈B 1-1 오답 (Ⅰ~Ⅱ단원)',sun:'쎈B 1-1 오답 (Ⅲ~Ⅳ단원)',desc:'기존 오답 정리 · 수매싱/쎈B'},
-    {label:'2주차',mon:'CHALLENGE 1-1 오답 전반',wed:'CHALLENGE 1-1 오답 후반',sun:'1~2주차 ★ 재확인 · 한 줄 메모',desc:'기존 오답 마무리 · CHALLENGE/★'},
-    {label:'3주차',mon:'[앞15분 직전★] 일품 01 소인수분해',wed:'[앞15분 월★] 일품 02 정수와 유리수',sun:'[앞15분 수★] 일품 03 유리수의 계산',desc:'일품 Ⅰ · 앞15분 ★ / 뒤75분 진도'},
-    {label:'4주차',mon:'[앞15분 일★] 일품 04 문자의 사용과 식',wed:'[앞15분 월★] 일품 05 일차방정식',sun:'[앞15분 수★] 일품 05 마무리',desc:'일품 Ⅱ · 앞15분 ★ / 뒤75분 진도'},
-    {label:'5주차',mon:'[앞15분 일★] 일품 06 좌표평면과 그래프',wed:'[앞15분 월★] 일품 07 정비례와 반비례',sun:'[앞15분 수★] 일품 07 마무리 · 실전 점검',desc:'일품 Ⅲ · 앞15분 ★ / 뒤75분 진도'},
-    {label:'6주차',mon:'일품 전체 ★ 다시 풀기',wed:'기존 4권 ★ 최종 확인',sun:'중1-1 최종 마무리 체크!',desc:'최종 졸업 · 전범위 ★'}
+    {label:'1주차',desc:'Ⅰ. 수와 연산 (1)',sun:'일품 01 소인수분해 p.8~12 (5쪽)',mon:'일품 01 소인수분해 p.13~16 (4쪽)',wed:'일품 02 정수와 유리수 p.17~23 (7쪽)',dates:{'2027-01-03':'sun','2027-01-04':'mon','2027-01-06':'wed'}},
+    {label:'2주차',desc:'Ⅰ. 수와 연산 (2)',sun:'일품 03 유리수의 계산 p.24~31 (8쪽)',mon:'일품 Ⅰ 실전 TEST p.32~39 (8쪽)',wed:'일품 Ⅰ 사고력 창의문제 p.40~43 + Ⅰ단원 ★',dates:{'2027-01-10':'sun','2027-01-11':'mon','2027-01-13':'wed'}},
+    {label:'3주차',desc:'Ⅱ. 방정식 (1)',sun:'일품 04 문자의 사용과 식 p.44~49 (6쪽)',mon:'일품 04 p.50~52 + 05 일차방정식 p.53~55 (6쪽)',wed:'일품 05 일차방정식 p.56~61 (6쪽)',dates:{'2027-01-17':'sun','2027-01-18':'mon','2027-01-20':'wed'}},
+    {label:'4주차',desc:'Ⅱ. 방정식 (2) · Ⅲ 시작',sun:'일품 Ⅱ 실전 TEST p.62~69 (8쪽)',mon:'일품 Ⅱ 사고력 창의문제 p.70~73 + Ⅱ단원 ★',wed:'일품 06 좌표평면과 그래프 p.74~78 (5쪽)',dates:{'2027-01-24':'sun','2027-01-25':'mon','2027-01-27':'wed'}},
+    {label:'5주차',desc:'Ⅲ. 그래프와 비례 마무리',sun:'일품 07 정비례와 반비례 p.79~87 (9쪽)',mon:'일품 Ⅲ 실전 TEST p.88~95 (8쪽)',wed:'일품 Ⅲ 사고력 창의문제 p.96~끝 + 전체 ★',dates:{'2027-01-31':'sun','2027-02-01':'mon','2027-02-03':'wed'}}
   ];
+  const MATH_DATE_INDEX={};
+  MATH_WEEKS.forEach((w,wi)=>{Object.keys(w.dates).forEach(d=>{MATH_DATE_INDEX[d]={week:wi,key:w.dates[d]}})});
   let mathWeek=0;
   try{const v=Number(localStorage.getItem(MATH_WEEK_KEY));if(v>=0&&v<MATH_WEEKS.length)mathWeek=v;}catch{}
   const ENG_WEEK_KEY='my-study-plan-eng-week';
@@ -191,18 +191,20 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
     const hint=document.getElementById('ewHint');
     if(hint)hint.textContent=ENG_WEEKS[engWeek].label+' · '+ENG_WEEKS[engWeek].desc+' (화·금 60분 연동)';
   }
-  function mathSlotTitle(day){
+  function mathSlotTitle(day,date){
+    const hit=date&&MATH_DATE_INDEX[date];
+    if(hit){const dw=MATH_WEEKS[hit.week];if(dw)return dw[hit.key];}
     const w=MATH_WEEKS[mathWeek]||MATH_WEEKS[0];
     if(day===0)return w.mon;
     if(day===2)return w.wed;
     if(day===6)return w.sun;
-    return '수매싱 1-1';
+    return '일품 1-1';
   }
   function renderMathWeekBar(){
     const bar=document.getElementById('mathWeekBar');if(!bar)return;
     bar.querySelectorAll('[data-mw]').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.mw)===mathWeek));
     const hint=document.getElementById('mwHint');
-    if(hint)hint.textContent=MATH_WEEKS[mathWeek].label+' · '+MATH_WEEKS[mathWeek].desc+' (월·수·일 90분 연동)';
+    if(hint)hint.textContent='1/3(일)~2/3(수) 날짜 자동 연동 · 월·수·일 90분';
   }
   const $=(id)=>document.getElementById(id);
   const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -379,7 +381,7 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
   function tasksOn(day){
     const date=dateOf(day);
     const regular=DAYS[day].items.flatMap((t,i)=>movingFrom(day,i)?[]:[{
-      id:'r:'+date+':'+i,kind:'regular',index:i,title:(t[0]==='수매싱 1-1'?mathSlotTitle(day):(t[0]==='영어문법'?engSlotTitle(day):t[0])),goal:t[1],
+      id:'r:'+date+':'+i,kind:'regular',index:i,title:(t[0]==='일품 1-1'?mathSlotTitle(day,date):(t[0]==='영어문법'?engSlotTitle(day):t[0])),goal:t[1],
       done:!!rec(day,i).done,actual:rec(day,i).actual??'',source_date:date
     }]);
     const carried=movingTo(day).map(m=>({id:'m:'+m.source_date+':'+m.source_index,kind:'moved',
@@ -585,7 +587,7 @@ body:not(.signed-in) #dayView input,body:not(.signed-in) #noteInput,body:not(.si
       (s.total?'<table class="print-table"><colgroup><col style="width:6%"><col style="width:51%"><col style="width:21%"><col style="width:22%"></colgroup><thead><tr><th>✓</th><th>할 일</th><th>목표</th><th>실제(분)</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="print-rest">☁️ 편안히 쉬는 날!</div>')+
       '<div class="print-note">한마디: '+(safe(note)||'_________________________________________________')+'</div></div>';
   }
-  function renderPrint(){const s=weekStat();const header=(page)=>`<header class="print-head"><div><div class="print-eyebrow">토요일 MSC만 · 6일 균등(편차 15분) · 수학 6주 연동 · WEEKLY CHECKLIST</div><h1>나의 일주일 공부 플래너</h1><div class="print-date">${dateRange()}</div></div><div class="print-meta">${page} / 2 · 완료 ${s.completed}/${s.total}개</div></header>`;
+  function renderPrint(){const s=weekStat();const header=(page)=>`<header class="print-head"><div><div class="print-eyebrow">토요일 MSC만 · 6일 균등(편차 15분) · 일품 1-1 5주 연동 · WEEKLY CHECKLIST</div><h1>나의 일주일 공부 플래너</h1><div class="print-date">${dateRange()}</div></div><div class="print-meta">${page} / 2 · 완료 ${s.completed}/${s.total}개</div></header>`;
     $('printView').innerHTML=`<div class="print-page">${header(1)}<div class="print-grid">${[0,1,2,3].map(printCard).join('')}</div><div class="print-footer">체크하고, 실제 걸린 시간도 적어 보자! ✏️</div></div><div class="print-page">${header(2)}<div class="print-grid">${[4,5,6].map(printCard).join('')}</div><section class="print-total"><h3>📌 이번 주 학습 기록</h3><p>계획: ${s.total}개 · 목표 시간 합계: ${hm(s.goal)} · 완료: ${s.completed}개 · 실제 기록: ${hm(s.actual)} (${s.logged}/${s.total}건 입력)</p></section><section class="print-reflect"><strong>🌟 이번 주 내가 잘한 점</strong><div class="print-lines"></div><div class="print-lines"></div></section><div class="print-footer">나는 오늘도 한 걸음 성장했어!</div></div>`;
   }
   function render(){ renderMathWeekBar();renderEngWeekBar(); $('weekRange').textContent=dateRange();renderTabs();renderDay();renderStats();$('noteInput').value=records[`note-${active}`]||'';renderPrint()}
